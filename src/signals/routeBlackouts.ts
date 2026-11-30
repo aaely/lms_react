@@ -7,8 +7,9 @@ import { atom } from 'jotai'
  * The Exception Log and DY Log keep deliveries out of these windows.
  *
  * A window is named by its start minute of the day: 870 is 14:30–14:45. A time
- * on a boundary belongs to the window that ends there — 15:00 is the last minute
- * of 14:45–15:00 — so 15:00–15:15 covers 15:01 through 15:15.
+ * on a 15-minute boundary touches both the window ending there and the window
+ * starting there, and is only blacked out when both windows are restricted — so
+ * an open 14:00–14:30 range allows 14:00 through 14:30 inclusive.
  */
 
 /** Minutes in a blackout window. */
@@ -48,28 +49,43 @@ export const toList = (blackouts: RouteBlackouts): RouteBlackout[] =>
         .filter(([route, slots]) => route && slots.size > 0)
         .map(([route, slots]) => ({ route, slots: [...slots].sort((a, b) => a - b) }))
 
-/**
- * The window an 'HH:MM' delivery time falls in ("14:37" -> 870); null when
- * there's no usable time yet. A boundary time is the last minute of the window
- * ending there ("15:00" -> 885, "00:00" -> 1425). Same rules as the server's
- * delivery_slot.
- */
-export const deliverySlot = (time: string | undefined): number | null => {
+/** Parse 'HH:MM' into minutes of the day (0-1439). */
+export const parseMinutes = (time: string | undefined): number | null => {
     const [hh, mm] = (time ?? '').trim().split(':')
     const h = parseInt(hh, 10)
     if (!/^\s*\d+\s*$/.test(hh ?? '') || !Number.isInteger(h) || h < 0 || h > 23) return null
     const m = mm === undefined ? 0 : parseInt(mm.trim().slice(0, 2), 10)
     if (!Number.isInteger(m) || m < 0 || m > 59) return null
-    // Back one minute first so a boundary lands in the window it closes
-    const ofDay = ((h * 60 + m - 1) % (24 * 60) + 24 * 60) % (24 * 60)
-    return Math.floor(ofDay / SLOT_MINUTES) * SLOT_MINUTES
+    return h * 60 + m
 }
 
-/** The blacked-out window a delivery lands in, or null when it's allowed. */
+/**
+ * The window an 'HH:MM' delivery time falls in ("14:37" -> 870); null when
+ * there's no usable time yet. Same rules as the server's delivery_slot.
+ */
+export const deliverySlot = (time: string | undefined): number | null => {
+    const mins = parseMinutes(time)
+    return mins !== null ? Math.floor(mins / SLOT_MINUTES) * SLOT_MINUTES : null
+}
+
+/**
+ * The blacked-out window a delivery lands in, or null when it's allowed.
+ * Times on a 15-minute boundary are only blacked out when both adjacent windows
+ * are restricted, matching the server's blacked_out_slot.
+ */
 export const blackedOutSlot = (blackouts: RouteBlackouts, route: string | undefined, time: string | undefined): number | null => {
     const slots = blackouts.get(routeKey(route))
-    const slot = deliverySlot(time)
-    return slots && slot !== null && slots.has(slot) ? slot : null
+    if (!slots) return null
+
+    const mins = parseMinutes(time)
+    if (mins === null) return null
+
+    const opening = Math.floor(mins / SLOT_MINUTES) * SLOT_MINUTES
+    if (mins % SLOT_MINUTES === 0) {
+        const closing = (mins - SLOT_MINUTES + 1440) % 1440
+        return slots.has(closing) && slots.has(opening) ? opening : null
+    }
+    return slots.has(opening) ? opening : null
 }
 
 /** Every window of the hour is blacked out, so no time in it works. */
