@@ -70,9 +70,13 @@ const EditTrailer = () => {
     }
 
     const update = () => {
+        const trimmed = Object.fromEntries(
+            Object.entries(trailerForm).map(([k, v]) => [k, typeof v === 'string' ? v.trim() : v])
+        ) as TrailerForm
+
         setAllTrls((prev: TrailerRecord[]) =>
             prev.map((trk: TrailerRecord) =>
-                trk.uuid === editedTrl.uuid ? { ...trk, ...trailerForm } : trk
+                trk.uuid === editedTrl.uuid ? { ...trk, ...trimmed } : trk
             )
         )
         setEdit(!edit)
