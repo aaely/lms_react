@@ -179,7 +179,8 @@ const initialDyCommLog = {
   supplier: '',
   part: '',
   pdt: '',
-  createdBy: ''
+  createdBy: '',
+  updatedBy: ''
 }
 
 const initialExceptionLog = {
