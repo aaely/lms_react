@@ -146,7 +146,7 @@ const Ascent = () => {
                 actualStartTime: '',
                 actualEndTime: '',
                 statusOX: '',
-                loadComments: `DUNS: ${getDuns(row[4], row[5])} PART: ${parseInt(row[12])} ${row[23] === 'I' || row[23] === 'R' ? 'RT' : 'One-Way/No-Reload'}`,
+                loadComments: row[23] === 'I' || row[23] === 'R' ? `DUNS: ${getDuns(row[4], row[5])} PART: ${parseInt(row[12])} RT}` : 'One Way No Reload',
                 ryderComments: '',
                 gmComments: '',
 
