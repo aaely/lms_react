@@ -580,7 +580,7 @@ const DyLog = () => {
                                             {entry.pdt}
                                         </td>
                                         <td>
-                                            {entry.createdBy}
+                                            {entry.updatedBy}
                                         </td>
                                         <td>
                                             {entry.blackoutApproved ? (entry.blackoutApprover ? `${entry.blackoutApprover}: ${entry.blackoutReason}` : 'Yes') : ''}

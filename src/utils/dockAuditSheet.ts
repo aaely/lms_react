@@ -34,8 +34,21 @@ const sheetTime = (t: string): string => {
     return m ? `${Number(m[1])}:${m[2]}` : (t ?? '')
 }
 
+const SHIFT_LABELS: Record<string, string> = {
+    '1st': 'A-Day',
+    '2nd': 'B-Aft',
+    '3rd': 'C-Mid',
+}
+
+// 2026-03-11-2nd → 3/11-B-Aft; anything else is passed through as entered
+const sheetDateShift = (ds: string): string => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})-(.+)$/.exec(ds ?? '')
+    const shift = m && SHIFT_LABELS[m[4].trim().toLowerCase()]
+    return m && shift ? `${Number(m[2])}/${Number(m[3])}-${shift}` : (ds ?? '')
+}
+
 const COLUMNS: Column[] = [
-    { header: 'Date/Shift',           width: 11, value: t => t.dateShift },
+    { header: 'Date/Shift',           width: 11, value: t => sheetDateShift(t.dateShift) },
     { header: 'Hour',                 width: 5,  value: t => { const h = Number(t.hour); return `${t.hour ?? ''}` === '' || isNaN(h) ? '' : h } },
     { header: 'LMS/Accent',           width: 11, value: t => `${t.lmsAccent ?? ''}` },
     { header: 'Dock Code',            width: 6,  value: t => t.dockCode },

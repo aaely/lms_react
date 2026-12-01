@@ -233,11 +233,12 @@ export interface DyCommLogForm {
 }
 
 export interface DyCommLog extends DyCommLogForm {
-  createdBy: string;
+  createdBy:         string;
+  updatedBy:         string;
   // Delivered in a blacked-out hour with approval: who approved it and why
   blackoutApproved?: boolean;
   blackoutApprover?: string;
-  blackoutReason?: string;
+  blackoutReason?:   string;
 };
 
 export interface ExceptionLogForm {
