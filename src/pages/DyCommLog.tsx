@@ -27,6 +27,19 @@ import { DeleteEntryButton, LogFilterBar } from "../components/LogFilters";
 import {
     atTime, CAN_DELETE_ROLES, distinctRequestors, EMPTY_LOG_FILTERS, matchesLogFilters, serverReason,
 } from "../utils/logFilters";
+import { validateLogForm, type RequiredField } from "../utils/logFormIssues";
+
+const DY_REQUIRED: RequiredField<DyCommLogForm>[] = [
+    ['loadNum', 'Load Number'],
+    ['route', 'Route'],
+    ['scac', 'SCAC'],
+    ['dock', 'Dock'],
+    ['location', 'Location'],
+    ['trailer', 'Trailer'],
+    ['supplier', 'First Supplier'],
+    ['deliveryDate', 'New Date'],
+    ['deliveryTime', 'New Time'],
+]
 
 // An entry is keyed by load #, dock and trailer (what the server merges on)
 type DyCommKey = Pick<DyCommLog, 'loadNum' | 'dock' | 'trailer'>
@@ -47,6 +60,7 @@ const DyLog = () => {
     const [{ grid: dockGrid }] = useAtom(dockCapacity)
     const [blackouts] = useAtom(routeBlackouts)
     const [submitError, setSubmitError] = useState('')
+    const [touched, setTouched] = useState(false)
     const [u] = useAtom(user)
     const [form, setForm] = useAtom(dyCommLogForm)
     const [view, setView] = useState(0)

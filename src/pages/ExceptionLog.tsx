@@ -28,6 +28,16 @@ import { DeleteEntryButton, LogFilterBar } from "../components/LogFilters";
 import {
     atTime, CAN_DELETE_ROLES, distinctRequestors, EMPTY_LOG_FILTERS, matchesLogFilters, serverReason,
 } from "../utils/logFilters";
+import { validateLogForm, type RequiredField } from "../utils/logFormIssues";
+
+const EXCEPTION_REQUIRED: RequiredField<ExceptionLogForm>[] = [
+    ['loadNum', 'Load Number'],
+    ['route', 'Route'],
+    ['scac', 'SCAC'],
+    ['dock', 'Dock'],
+    ['trailer1', 'Trailer 1'],
+    ['supplier', 'First Supplier'],
+]
 
 const EXCEPTION_TYPES = ["IO Container", "IO Offload Drop", "IO Drop", "IO Direct", "Expedite", "Deviation"];
 const STATUS_OPTIONS = ["Active", "Expedite"];
@@ -57,6 +67,7 @@ const ExLog = () => {
     const [{ grid: dockGrid }] = useAtom(dockCapacity)
     const [blackouts] = useAtom(routeBlackouts)
     const [submitError, setSubmitError] = useState('')
+    const [touched, setTouched] = useState(false)
     const [u] = useAtom(user)
     const [form, setForm] = useAtom(exceptionLogForm)
     const [edited, setEdited] = useAtom(editedExceptionEntry)
@@ -299,12 +310,24 @@ const ExLog = () => {
         }
     };*/
 
+    // The hour this delivery lands in if the route is blacked out then, else null,
+    // and whether approval to deliver in it anyway was acknowledged
+    const blackout = useBlackoutApproval(form.route, form.newTime)
+    const blackedOut = blackout.slot
+
+    const validation = validateLogForm(form, EXCEPTION_REQUIRED, docks, blackout.clear, touched)
+
     const handleSubmit = async () => {
         setSubmitError('')
+        if (validation.issues.length > 0) {
+            setTouched(true)
+            return
+        }
         try {
             const updated = {...form, requestor: u.email, ...blackout.details}
             await api.post('/api/upload_exception', [updated])
             blackout.reset()
+            setTouched(false)
             setView(prev => prev === 0 ? 1 : 0)
         } catch (error: any) {
             console.log(error)
@@ -314,27 +337,11 @@ const ExLog = () => {
         }
     };
 
-    // The hour this delivery lands in if the route is blacked out then, else null,
-    // and whether approval to deliver in it anyway was acknowledged
-    const blackout = useBlackoutApproval(form.route, form.newTime)
-    const blackedOut = blackout.slot
-
     const handleReset = () => {
+        setTouched(false)
+        setSubmitError('')
         setForm(initialExceptionLog)
     };
-
-    const isValid = () => {
-        if (!form.loadNum || !form.route || !form.scac || !form.trailer1 || !form.dock || !form.supplier) {
-            return false
-        }
-        if ( !docks.includes(form.dock.toUpperCase()) ) {
-            return false
-        }
-        if (!blackout.clear) {
-            return false
-        }
-        return true
-    }
 
     const handleDelete = async (entry: ExceptionLog) => {
         if (!window.confirm(`Delete the exception entry for load ${entry.loadNum} (route ${entry.route}, dock ${entry.dock})? This can't be undone.`)) return
@@ -350,6 +357,7 @@ const ExLog = () => {
     }
 
     const handleEdit = (entry: ExceptionLog) => {
+        setTouched(false)
         setEdited({ ...entry })
         setView(prev => prev === 0 ? 1 : 0)
     }
