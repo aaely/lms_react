@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useAtom } from "jotai"
-import { dyCommLogForm, user, type DyCommLogForm, type DyCommLog, dyCommLog, type LMSRecord } from "../signals/signals"
+import { initialDyCommLog, dyCommLogForm, user, type DyCommLogForm, type DyCommLog, dyCommLog, type LMSRecord } from "../signals/signals"
 //import { parse } from 'date-fns'
 import {
     Autocomplete,
@@ -200,7 +200,7 @@ const DyLog = () => {
     }, [edited])
 
     const handleReset = () => {
-        // TODO: reset atom to initial state
+        setForm(initialDyCommLog)
     };
 
     const handleDelete = async (entry: DyCommLog) => {

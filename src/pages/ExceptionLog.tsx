@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useAtom } from "jotai"
-import { exceptionLogForm, user, type ExceptionLogForm, type ExceptionLog, editedExceptionEntry, type LMSRecord } from "../signals/signals"
+import { initialExceptionLog, exceptionLogForm, user, type ExceptionLogForm, type ExceptionLog, editedExceptionEntry, type LMSRecord } from "../signals/signals"
 import { dockCapacity } from "../signals/dockCapacity"
 import { blackoutMessage, partHourBlackedOut, routeBlackouts, routeKey, wholeHourBlackedOut } from "../signals/routeBlackouts"
 import {
@@ -320,7 +320,7 @@ const ExLog = () => {
     const blackedOut = blackout.slot
 
     const handleReset = () => {
-        // TODO: reset atom to initial state
+        setForm(initialExceptionLog)
     };
 
     const isValid = () => {

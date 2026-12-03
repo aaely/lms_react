@@ -167,7 +167,7 @@ const initialDyCommLogForm = {
   pdt: '',
 }
 
-const initialDyCommLog = {
+export const initialDyCommLog = {
   loadNum: '',
   trailer: '',
   scac: '',
@@ -183,7 +183,7 @@ const initialDyCommLog = {
   updatedBy: ''
 }
 
-const initialExceptionLog = {
+export const initialExceptionLog = {
   loadNum: '',
   dock: '',
   type: '',
