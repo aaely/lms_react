@@ -267,7 +267,6 @@ const ExLog = () => {
                                 ...prev,
                                 [id]: e.target.value,
                                 status:  'Expedite',
-                                comment: 'Duns: 12345678 Part: 12345678 RT'
                             }
                         })
                         break;
