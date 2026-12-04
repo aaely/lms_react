@@ -10,6 +10,18 @@ export interface LogFormValidation<T> {
     dockError: boolean
     /** Helper text for `dock` when `dockError` is true. */
     dockHelper: string
+    /**
+     * TextField props for a required field: the asterisk always, red with
+     * "Required" (or "Invalid dock") after a submit attempt. `helper` is the
+     * field's own helper text, shown when nothing is wrong.
+     */
+    field: (key: keyof T & string, helper?: string) => FieldFlags
+}
+
+export interface FieldFlags {
+    required:   true
+    error:      boolean
+    helperText: string | undefined
 }
 
 /**
@@ -38,5 +50,11 @@ export function validateLogForm<T extends { dock?: string }>(
     const dockError = touched && !dockValid
     const dockHelper = !dockError ? '' : dockVal ? 'Invalid dock' : 'Required'
 
-    return { issues, missing, dockError, dockHelper }
+    const field = (key: keyof T & string, helper?: string): FieldFlags => {
+        const error = key === 'dock' ? dockError : missing(key)
+        const flag  = key === 'dock' ? dockHelper : 'Required'
+        return { required: true, error, helperText: error ? flag : helper }
+    }
+
+    return { issues, missing, dockError, dockHelper, field }
 }

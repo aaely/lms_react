@@ -214,6 +214,8 @@ const DyLog = () => {
     }, [edited])
 
     const handleReset = () => {
+        setTouched(false)
+        setSubmitError('')
         setForm(initialDyCommLog)
     };
 
@@ -231,17 +233,24 @@ const DyLog = () => {
     }
 
     const handleEdit = (entry: DyCommLog) => {
+        setTouched(false)
         setEdited({ ...entry })
         setView(prev => prev === 0 ? 1 : 0)
     }
 
     const handleSubmit = async () => {
             setSubmitError('')
+            // A submit with gaps turns the field indicators on instead of saving
+            if (validation.issues.length > 0) {
+                setTouched(true)
+                return
+            }
             try {
                 let entry = {...form, createdBy: u.email, ...blackout.details}
                 console.log(entry)
                 await api.post('/api/upload_dycomm', [entry])
                 blackout.reset()
+                setTouched(false)
                 setView(prev => prev === 0 ? 1 : 0)
             } catch (error: any) {
                 console.log(error)
@@ -259,18 +268,7 @@ const DyLog = () => {
     // Other deliveries on this route under 2 hours from this one (a warning only)
     const routeNearby = useRouteSpacing(form.route, form.deliveryDate, form.deliveryTime, form.dock, form.loadNum)
 
-    const isValid = () => {
-        if (!form.loadNum || !form.route || !form.scac || !form.trailer || !form.dock || !form.location || !form.deliveryDate || !form.deliveryTime || !form.supplier) {
-            return false
-        }
-        if ( !docks.includes(form.dock.toUpperCase()) ) {
-            return false
-        }
-        if (!blackout.clear) {
-            return false
-        }
-        return true
-    }
+    const validation = validateLogForm(form, DY_REQUIRED, docks, blackout.clear, touched)
 
     const renderForm = () => {
         return (
@@ -308,7 +306,7 @@ const DyLog = () => {
                                         </li>
                                     )}
                                     renderInput={(params) => (
-                                        <TextField {...params} id="loadNum" label="Load Number" variant="outlined" fullWidth />
+                                        <TextField {...params} id="loadNum" label="Load Number" variant="outlined" fullWidth {...validation.field('loadNum')} />
                                     )}
                                 />
                             </Grid>
@@ -340,7 +338,7 @@ const DyLog = () => {
                                         </li>
                                     )}
                                     renderInput={(params) => (
-                                        <TextField {...params} id="route" label="Route" variant="outlined" fullWidth />
+                                        <TextField {...params} id="route" label="Route" variant="outlined" fullWidth {...validation.field('route')} />
                                     )}
                                 />
                             </Grid>
@@ -350,6 +348,7 @@ const DyLog = () => {
                                     label="SCAC"
                                     value={form?.scac ?? ""}
                                     onChange={handleChange}
+                                    {...validation.field('scac')}
                                 />
                             </Grid>
                         </Grid>
@@ -364,6 +363,7 @@ const DyLog = () => {
                                 select
                                 value={form?.dock ?? ""}
                                 onChange={handleSelectChange("dock")}
+                                {...validation.field('dock')}
                                 >
                                 {docks.map((dock) => (
                                     <MenuItem key={dock} value={dock}>
@@ -390,6 +390,7 @@ const DyLog = () => {
                                     label="Location"
                                     value={form?.location ?? ""}
                                     onChange={handleChange}
+                                    {...validation.field('location')}
                                 />
                             </Grid>
                         </Grid>
@@ -403,6 +404,7 @@ const DyLog = () => {
                                     label="Trailer"
                                     value={form?.trailer ?? ""}
                                     onChange={handleChange}
+                                    {...validation.field('trailer')}
                                 />
                             </Grid>
                             <Grid size={{ xs: 12, sm: 4 }}>
@@ -411,7 +413,7 @@ const DyLog = () => {
                                     label="First Supplier"
                                     value={form?.supplier ?? ""}
                                     onChange={handleChange}
-                                    helperText={firstSupplier.note(form?.supplier)}
+                                    {...validation.field('supplier', firstSupplier.note(form?.supplier))}
                                 />
                             </Grid>
                         </Grid>
@@ -427,6 +429,7 @@ const DyLog = () => {
                                     value={form?.deliveryDate ?? ""}
                                     onChange={handleChange}
                                     InputLabelProps={{ shrink: true }}
+                                    {...validation.field('deliveryDate')}
                                 />
                             </Grid>
                             <Grid size={{ xs: 12, sm: 6 }}>
@@ -437,8 +440,9 @@ const DyLog = () => {
                                     value={form?.deliveryTime ?? ""}
                                     onChange={handleChange}
                                     InputLabelProps={{ shrink: true }}
-                                    error={!blackout.clear}
-                                    helperText={blackedOut !== null ? blackoutMessage(form.route, blackedOut) : undefined}
+                                    {...validation.field('deliveryTime', blackedOut !== null ? blackoutMessage(form.route, blackedOut) : undefined)}
+                                    // Red for an unapproved blacked-out hour as well as a blank one
+                                    error={validation.missing('deliveryTime') || !blackout.clear}
                                 />
                             </Grid>
                             {blackedOut !== null && (
@@ -479,18 +483,16 @@ const DyLog = () => {
                             <Button variant="outlined" color="inherit" onClick={handleReset}>
                                 Reset
                             </Button>
-                            {
-                                isValid() ? (
-                                    <Button variant="contained" onClick={handleSubmit}>
-                                        Submit
-                                    </Button>
-                                ) : (
-                                    <Button variant="contained" disabled>
-                                        Submit
-                                    </Button>
-                                )
-                            }
+                            {/* Always clickable: a submit with gaps flags them rather than doing nothing */}
+                            <Button variant="contained" onClick={handleSubmit}>
+                                Submit
+                            </Button>
                         </Box>
+                        {touched && validation.issues.length > 0 && (
+                            <Typography color="error" sx={{ mt: 1, textAlign: 'right' }}>
+                                Missing: {validation.issues.join(', ')}
+                            </Typography>
+                        )}
                         {submitError && (
                             <Typography color="error" sx={{ mt: 1, textAlign: 'right' }}>{submitError}</Typography>
                         )}

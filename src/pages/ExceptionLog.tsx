@@ -37,6 +37,9 @@ const EXCEPTION_REQUIRED: RequiredField<ExceptionLogForm>[] = [
     ['dock', 'Dock'],
     ['trailer1', 'Trailer 1'],
     ['supplier', 'First Supplier'],
+    // Required here only: an IO trailer's entry (IOSchedule) can be booked for a day before its hour is set
+    ['newDate', 'New Date'],
+    ['newTime', 'New Time'],
 ]
 
 const EXCEPTION_TYPES = ["IO Container", "IO Offload Drop", "IO Drop", "IO Direct", "Expedite", "Deviation"];
@@ -522,7 +525,7 @@ const ExLog = () => {
                                     </li>
                                 )}
                                 renderInput={(params) => (
-                                    <TextField {...params} id="loadNum" label="Load Number" variant="outlined" fullWidth />
+                                    <TextField {...params} id="loadNum" label="Load Number" variant="outlined" fullWidth {...validation.field('loadNum')} />
                                 )}
                             />
                         </Grid>
@@ -554,7 +557,7 @@ const ExLog = () => {
                                     </li>
                                 )}
                                 renderInput={(params) => (
-                                    <TextField {...params} id="route" label="Route" variant="outlined" fullWidth />
+                                    <TextField {...params} id="route" label="Route" variant="outlined" fullWidth {...validation.field('route')} />
                                 )}
                             />
                         </Grid>
@@ -564,6 +567,7 @@ const ExLog = () => {
                                 label="SCAC"
                                 value={form?.scac ?? ""}
                                 onChange={handleChange}
+                                {...validation.field('scac')}
                             />
                         </Grid>
                     </Grid>
@@ -578,6 +582,7 @@ const ExLog = () => {
                             select
                             value={form?.dock ?? ""}
                             onChange={handleSelectChange("dock")}
+                            {...validation.field('dock')}
                             >
                             <MenuItem value="">
                                 <em>Select Dock</em>
@@ -609,6 +614,7 @@ const ExLog = () => {
                                 label="Trailer 1"
                                 value={form?.trailer1 ?? ""}
                                 onChange={handleChange}
+                                {...validation.field('trailer1')}
                             />
                         </Grid>
                         <Grid size={{ xs: 12, sm: 4 }}>
@@ -625,7 +631,7 @@ const ExLog = () => {
                                 label="First Supplier"
                                 value={form?.supplier ?? ""}
                                 onChange={handleChange}
-                                helperText={firstSupplier.note(form?.supplier)}
+                                {...validation.field('supplier', firstSupplier.note(form?.supplier))}
                             />
                         </Grid>
                     </Grid>
@@ -778,6 +784,7 @@ const ExLog = () => {
                                 value={form?.newDate ?? ""}
                                 onChange={handleChange}
                                 InputLabelProps={{ shrink: true }}
+                                {...validation.field('newDate')}
                             />
                         </Grid>
                         <Grid size={{ xs: 12, sm: 6 }}>
@@ -788,8 +795,9 @@ const ExLog = () => {
                                 value={form?.newTime ?? ""}
                                 onChange={handleChange}
                                 InputLabelProps={{ shrink: true }}
-                                error={!blackout.clear}
-                                helperText={blackedOut !== null ? blackoutMessage(form.route, blackedOut) : undefined}
+                                {...validation.field('newTime', blackedOut !== null ? blackoutMessage(form.route, blackedOut) : undefined)}
+                                // Red for an unapproved blacked-out hour as well as a blank one
+                                error={validation.missing('newTime') || !blackout.clear}
                             />
                         </Grid>
                         {blackedOut !== null && (
@@ -875,18 +883,16 @@ const ExLog = () => {
                         <Button variant="outlined" color="inherit" onClick={handleReset}>
                             Reset
                         </Button>
-                        {
-                            isValid() ? (
-                                <Button variant="contained" onClick={handleSubmit}>
-                                    Submit Exception
-                                </Button>
-                            ) : (
-                                <Button variant="contained" disabled>
-                                    Submit Exception
-                                </Button>
-                            )
-                        }
+                        {/* Always clickable: a submit with gaps flags them rather than doing nothing */}
+                        <Button variant="contained" onClick={handleSubmit}>
+                            Submit Exception
+                        </Button>
                     </Box>
+                    {touched && validation.issues.length > 0 && (
+                        <Typography color="error" sx={{ mt: 1, textAlign: 'right' }}>
+                            Missing: {validation.issues.join(', ')}
+                        </Typography>
+                    )}
                     {submitError && (
                         <Typography color="error" sx={{ mt: 1, textAlign: 'right' }}>{submitError}</Typography>
                     )}
