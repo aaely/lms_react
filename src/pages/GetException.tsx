@@ -284,7 +284,7 @@ const GetException = () => {
                     const updated = chemTrailers.find((at: any) => at.uuid === trl.uuid);
                     return updated || trl;
                 });
-
+                /*
                 // Step 15: Drop the LMS / Ascent copy of a load the Exception Log (or any
                 // other source) also has: same load # and dock, starting under an hour
                 // apart. Two LMS / Ascent rows alone are both kept, so a load can't vanish.
@@ -307,6 +307,7 @@ const GetException = () => {
                     const at = startMs(trl)
                     return !(keepers.get(loadKey(trl)) ?? []).some(other => Math.abs(other - at) < HOUR_MS)
                 });
+                */
 
                 setAll(workingData.filter((trl: any) => !(trl.dockCode === 'E' && trl.origin?.toLowerCase().includes('lms'))));
                 setT(prev => prev + 1)
