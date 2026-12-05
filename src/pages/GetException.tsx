@@ -285,6 +285,29 @@ const GetException = () => {
                     return updated || trl;
                 });
 
+                // Step 15: Drop the LMS / Ascent copy of a load the Exception Log (or any
+                // other source) also has: same load # and dock, starting under an hour
+                // apart. Two LMS / Ascent rows alone are both kept, so a load can't vanish.
+                const pulled = (trl: any) => /^(lms|ascent)$/i.test((trl.origin ?? '').trim())
+                const loadKey = (trl: any) => `${(trl.lmsAccent ?? '').trim().toUpperCase()}|${(trl.dockCode ?? '').trim().toUpperCase()}`
+                const startMs = (trl: any) => new Date(`${trl.scheduleStartDate}T${trl.adjustedStartTime}`).getTime()
+                const HOUR_MS = 60 * 60 * 1000
+
+                const keepers = new Map<string, number[]>()
+                for (const trl of workingData) {
+                    if (pulled(trl) || !(trl.lmsAccent ?? '').trim()) continue
+                    const at = startMs(trl)
+                    if (isNaN(at)) continue
+                    const key = loadKey(trl)
+                    keepers.set(key, [...(keepers.get(key) ?? []), at])
+                }
+
+                workingData = workingData.filter((trl: any) => {
+                    if (!pulled(trl) || !(trl.lmsAccent ?? '').trim()) return true
+                    const at = startMs(trl)
+                    return !(keepers.get(loadKey(trl)) ?? []).some(other => Math.abs(other - at) < HOUR_MS)
+                });
+
                 setAll(workingData.filter((trl: any) => !(trl.dockCode === 'E' && trl.origin?.toLowerCase().includes('lms'))));
                 setT(prev => prev + 1)
             } catch (error) {
