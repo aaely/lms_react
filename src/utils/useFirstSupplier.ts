@@ -8,8 +8,21 @@ export interface FirstSupplier {
     doh:      number | null
 }
 
+/** Routes whose First Supplier is fixed, regardless of DOH data. Keys are lowercase. */
+const SUPPLIER_OVERRIDES: Record<string, string> = {
+    arm101: 'GM SPRING HILL',
+    arm811: 'GM ST CATHERINE',
+    arm612: 'GM TONAWANDA',
+}
+
+const overrideFor = (route: string): string | undefined => {
+    const r = route.toLowerCase()
+    return Object.entries(SUPPLIER_OVERRIDES).find(([key]) => r.includes(key))?.[1]
+}
+
 /**
- * First Supplier for a load: the supplier of its route's lowest-DOH part.
+ * First Supplier for a load: the supplier of its route's lowest-DOH part,
+ * except for routes in SUPPLIER_OVERRIDES, which always get a fixed supplier.
  *
  * `apply` writes the supplier into whichever form field the page uses. Call
  * `lookup(route)` when a load is picked — clear the field in the same update, so
@@ -26,6 +39,15 @@ const useFirstSupplier = (apply: (supplier: string) => void) => {
         const id = ++req.current
         setSource(null)
         if (!route) return
+
+        const override = overrideFor(route)
+        if (override) {
+            // Defer one tick so this lands after the caller's same-update clear.
+            await Promise.resolve()
+            if (id === req.current) applyRef.current(override)
+            return // no source: the "Lowest DOH" note doesn't apply to fixed suppliers
+        }
+
         try {
             const res = await api.get<FirstSupplier>('/api/get_first_supplier', { params: { route } })
             if (id !== req.current || !res.data?.supplier) return
