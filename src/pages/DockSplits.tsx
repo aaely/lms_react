@@ -22,6 +22,7 @@ import useInitParts from "../utils/useInitParts";
 import EditTrailer from "./EditTrailer";
 import AddTrailer from "./AddTrailer";
 import { downloadDockAuditSheet } from "../utils/dockAuditSheet";
+import { createDockAuditSheet } from "../utils/dockAuditGoogleSheet";
 
 const currentShift = () => {
     const t = new Date()
@@ -359,6 +360,12 @@ const DockSplits = () => {
                         className="btn btn-success mt-3"
                     >
                         Download Dock Audit Sheet
+                    </a>
+                    <a
+                        onClick={() => createDockAuditSheet(allTrls).catch(error => console.error('Dock Audit Sheet download failed:', error))}
+                        className="btn btn-success mt-3"
+                    >
+                        Download Dock Audit Sheet - Google Sheets
                     </a>
                     <a onClick={() => setTab(prevTab => prevTab + 1)} className="btn btn-secondary mt-3">
                         Next
