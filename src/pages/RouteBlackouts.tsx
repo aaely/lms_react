@@ -21,6 +21,8 @@ const SHIFT_GROUPS = [
 const HOURS = SHIFT_GROUPS.flatMap(g => g.hours)
 const ALL_SLOTS = HOURS.flatMap(hourSlots)
 
+const ALLOWED_ROLES = ['admin', 'manager', 'receiving'];
+
 const copy = (b: Blackouts): Blackouts => new Map([...b].map(([route, hours]) => [route, new Set(hours)]))
 
 const errorText = (e: any): string =>
@@ -53,8 +55,8 @@ const RouteBlackouts = () => {
 
     useEffect(() => { if (!dirty) setDraft(copy(saved)) }, [dirty])  // eslint-disable-line react-hooks/exhaustive-deps
 
-    if (u.role !== 'admin') {
-        return <p style={{ margin: '5%' }}>Route blackouts are admin only.</p>
+    if (!ALLOWED_ROLES.includes(u?.role)) {
+        return <p style={{ margin: '5%' }}>Your role is not authorized for this page.</p>
     }
 
     const edit = (change: (next: Blackouts) => void) => {

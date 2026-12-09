@@ -127,7 +127,7 @@ export default function Nav() {
                         <a href="/shiftBuilder" style={dropdownItemStyle}>Shift Builder</a>
                     </>
                 )}
-                {(u.role === 'admin' || u.role === 'manager') && (
+                {(u.role === 'admin' || u.role === 'manager' || u.role === 'receiving') && (
                     <>
                         <a href="/dockCapacity"   style={dropdownItemStyle}>Dock Capacity</a>
                         <a href="/routeBlackouts" style={dropdownItemStyle}>Route Blackouts</a>

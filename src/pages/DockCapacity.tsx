@@ -19,6 +19,8 @@ const HOURS = [22, 23, ...Array.from({ length: 22 }, (_, i) => i)]
 
 type Shift = typeof SHIFTS[number]
 
+const ALLOWED_ROLES = ['admin', 'manager', 'receiving'];
+
 /** Inputs hold text so a cell can be blank while it's being typed. */
 interface Draft {
     shift: { dock: string; caps: Record<Shift, string> }[]
@@ -106,8 +108,8 @@ const DockCapacity = () => {
     // Leaving edit mode (discard, or a save) picks up whatever is current.
     useEffect(() => { if (!dirty) setDraft(toDraft(capacity)) }, [dirty])  // eslint-disable-line react-hooks/exhaustive-deps
 
-    if (u.role !== 'admin') {
-        return <p style={{ margin: '5%' }}>Dock capacity is admin only.</p>
+    if (!ALLOWED_ROLES.includes(u?.role)) {
+        return <p style={{ margin: '5%' }}>Your role is not authorized for this page.</p>
     }
 
     const edit = (next: Draft) => { setDraft(next); setDirty(true); setMessage(null) }
