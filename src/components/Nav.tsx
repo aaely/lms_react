@@ -136,12 +136,12 @@ export default function Nav() {
             </Dropdown>
 
             <Dropdown label="Team Links">
-                <a href="https://docs.google.com/spreadsheets/d/1tcQtN1tCDZ6yotoKinb6O_zhcMWyJqPeuw73ifUVh5g/edit?pli=1&gid=910352841#gid=910352841" style={dropdownItemStyle}>Contact Sheet</a>
-                <a href="https://docs.google.com/spreadsheets/d/13tw2iGzSb-g4INSQyV9jVCKQjWnadusJtnU1CX7U-Ko/edit?gid=1249046154#gid=1249046154"     style={dropdownItemStyle}>IO Contacts</a>
-                <a href="https://docs.google.com/spreadsheets/d/1nDuj9k1pUKXjNFleragispFF2moNzTU4T6UWuXbf9qE/edit?gid=1415971554#gid=1415971554"     style={dropdownItemStyle}>5 Day Work Week</a>
-                <a href="https://docs.google.com/spreadsheets/d/1oW9FVV8kI62RICTiUPIej9_bjTeOqKRVlxgFayv8xVc/edit?gid=2037632244#gid=2037632244"     style={dropdownItemStyle}>1st Shift Deck Splits</a>
-                <a href="https://docs.google.com/spreadsheets/d/1BuwKFEfeBwwnzzWc4j-PKgtlJ2-SyLG1cVESk4W91A8/edit?gid=104069384#gid=104069384"       style={dropdownItemStyle}>2nd Shift Deck Splits</a>
-                <a href="https://docs.google.com/spreadsheets/d/1BuwKFEfeBwwnzzWc4j-PKgtlJ2-SyLG1cVESk4W91A8/edit?gid=104069384#gid=104069384"       style={dropdownItemStyle}>3rd Shift Deck Splits</a>
+                <a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/1tcQtN1tCDZ6yotoKinb6O_zhcMWyJqPeuw73ifUVh5g/edit?pli=1&gid=910352841#gid=910352841" style={dropdownItemStyle}>Contact Sheet</a>
+                <a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/13tw2iGzSb-g4INSQyV9jVCKQjWnadusJtnU1CX7U-Ko/edit?gid=1249046154#gid=1249046154"     style={dropdownItemStyle}>IO Contacts</a>
+                <a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/1nDuj9k1pUKXjNFleragispFF2moNzTU4T6UWuXbf9qE/edit?gid=1415971554#gid=1415971554"     style={dropdownItemStyle}>5 Day Work Week</a>
+                <a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/1oW9FVV8kI62RICTiUPIej9_bjTeOqKRVlxgFayv8xVc/edit?gid=2037632244#gid=2037632244"     style={dropdownItemStyle}>1st Shift Deck Splits</a>
+                <a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/1BuwKFEfeBwwnzzWc4j-PKgtlJ2-SyLG1cVESk4W91A8/edit?gid=104069384#gid=104069384"       style={dropdownItemStyle}>2nd Shift Deck Splits</a>
+                <a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/1BuwKFEfeBwwnzzWc4j-PKgtlJ2-SyLG1cVESk4W91A8/edit?gid=104069384#gid=104069384"       style={dropdownItemStyle}>3rd Shift Deck Splits</a>
             </Dropdown>
 
             <a href="/refreshData" style={linkStyle}>Refresh Data</a>
