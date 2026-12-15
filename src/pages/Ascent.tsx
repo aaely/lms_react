@@ -128,7 +128,9 @@ const Ascent = () => {
                 dockCode: getDock(row[6], row[7], row[12]).trim(),
                 acaType: 'EXPEDITE',
                 status: 'EXPEDITE',
-                routeId: (row[3]).slice(0,6),
+                routeId: String(row[3] ?? '').slice(0, 6).toLowerCase().includes('ar')
+                            ? String(row[3] ?? '').slice(0, 6)
+                            : row[0],
                 scac: row[21],
                 trailer1: row[20],
                 trailer2: '',
