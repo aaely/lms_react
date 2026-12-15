@@ -122,12 +122,12 @@ export default function Nav() {
                 <a href="/dy"           style={dropdownItemStyle}>DY Log</a>
                 <a href="/route"        style={dropdownItemStyle}>Route Lookup</a>
                 <a href="/conflict"     style={dropdownItemStyle}>Conflicting Loads</a>
-                {(u.role === 'admin' || u.role === 'manager' || u.role === 'receiving') && (
+                {(u.role === 'admin' || u.role === 'manager' || u.role === 'receiving' || u.role === 'mfu') && (
                     <>
                         <a href="/shiftBuilder" style={dropdownItemStyle}>Shift Builder</a>
                     </>
                 )}
-                {(u.role === 'admin' || u.role === 'manager' || u.role === 'receiving') && (
+                {(u.role === 'admin' || u.role === 'manager' || u.role === 'receiving' || u.role === 'mfu') && (
                     <>
                         <a href="/dockCapacity"   style={dropdownItemStyle}>Dock Capacity</a>
                         <a href="/routeBlackouts" style={dropdownItemStyle}>Route Blackouts</a>

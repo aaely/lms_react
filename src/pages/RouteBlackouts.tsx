@@ -21,7 +21,7 @@ const SHIFT_GROUPS = [
 const HOURS = SHIFT_GROUPS.flatMap(g => g.hours)
 const ALL_SLOTS = HOURS.flatMap(hourSlots)
 
-const ALLOWED_ROLES = ['admin', 'manager', 'receiving'];
+const ALLOWED_ROLES = ['admin', 'manager', 'receiving', 'mfu'];
 
 const copy = (b: Blackouts): Blackouts => new Map([...b].map(([route, hours]) => [route, new Set(hours)]))
 
