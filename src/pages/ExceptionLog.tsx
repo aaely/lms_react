@@ -44,7 +44,7 @@ const EXCEPTION_REQUIRED: RequiredField<ExceptionLogForm>[] = [
 
 const EXCEPTION_TYPES = ["IO Container", "IO Offload Drop", "IO Drop", "IO Direct", "Expedite", "Deviation"];
 const STATUS_OPTIONS = ["Active", "Expedite"];
-const docks = ['A', 'BE', 'BN', 'BW', 'F', 'E', 'F1', 'P', 'D', 'U', 'V', 'FrameYard']
+const docks = ['A', 'BE', 'BN', 'BW', 'F', 'E', 'F1', 'P', 'D', 'U', 'V', 'FRAMEYARD']
 
 // An entry is keyed by load #, dock and trailer (what the server merges on)
 type ExceptionKey = Pick<ExceptionLog, 'loadNum' | 'dock' | 'trailer1'>
