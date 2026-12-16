@@ -44,7 +44,7 @@ const EXCEPTION_REQUIRED: RequiredField<ExceptionLogForm>[] = [
 
 const EXCEPTION_TYPES = ["IO Container", "IO Offload Drop", "IO Drop", "IO Direct", "Expedite", "Deviation"];
 const STATUS_OPTIONS = ["Active", "Expedite"];
-const docks = ['A', 'BE', 'BN', 'BW', 'F', 'E', 'F1', 'P', 'D', 'U', 'V']
+const docks = ['A', 'BE', 'BN', 'BW', 'F', 'E', 'F1', 'P', 'D', 'U', 'V', 'FrameYard']
 
 // An entry is keyed by load #, dock and trailer (what the server merges on)
 type ExceptionKey = Pick<ExceptionLog, 'loadNum' | 'dock' | 'trailer1'>
@@ -243,7 +243,7 @@ const ExLog = () => {
                 const mins = record.schedule_arrival_time.slice(14, 16);
                 return hour >= 23 ? `00:${mins}` : `${String(hour + 1).padStart(2, '0')}:${mins}`;
             })(),
-            comment:      record.route_id.toLowerCase().includes('y') ? 'One Way No Reload' : prev.comment.replace('One Way No Reload', '').trim(),
+            comment:      record.route_id.toLowerCase().includes('y') ? 'One Way No Reload' : '',
         }))
         setLmsSuggestions([])
         setRouteLmsSuggestions([])
