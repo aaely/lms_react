@@ -11,7 +11,7 @@ const RouteSpacingWarning = ({ route, nearby }: { route: string; nearby: NearbyD
             <ul style={{ margin: '4px 0 0', paddingLeft: 20 }}>
                 {nearby.map(n => (
                     <li key={`${n.source}-${n.loadNum}-${n.date}-${n.time}`}>
-                        {n.loadNum || '(no load #)'} at {n.date} {n.time}
+                        {n.loadNum || '(no load #)'}{n.trailer ? ` - ${n.trailer}` : ''} at {n.date} {n.time}
                         {' '}({n.minutesApart} min apart, {n.source})
                     </li>
                 ))}

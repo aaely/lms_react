@@ -84,8 +84,10 @@ const parseExcelDate = (serial: number) => {
     return { dateStr, timeStr }
 }
 
+// A sheet cell as trimmed text: whole numbers come out as "12345", blanks as ''
+const cell = (v: unknown): string => v == null ? '' : String(v).trim()
+
 const getDock = (c: string, d: string, p: string) => {
-    console.log(p)
     if (c.toLowerCase().includes('universal')) return 'U'
     if (c.toLowerCase().includes('avancez')) return 'V'
     if (c.toLowerCase().includes('android')) return 'V'
@@ -120,45 +122,60 @@ const Ascent = () => {
             .filter(row => row.length >= 3)
             .filter(row => row[18] !== 'N')
             .filter(row => keywords.some(k => String(row[6]).toLowerCase().includes(k)))
-            .map((row: any) => ({
-                uuid: v4(),
-                dateShift: rangeDateShift(range) ?? `${localDateString()}-${currentShift()}`,
-                hour: parseInt(parseExcelDateEstToCst(row[16]).timeStr),
-                lmsAccent: row[0],
-                dockCode: getDock(row[6], row[7], row[12]).trim(),
-                acaType: 'EXPEDITE',
-                status: 'EXPEDITE',
-                routeId: (row[3]).slice(0,6),
-                scac: row[21],
-                trailer1: row[20],
-                trailer2: '',
-                editRef: '',
-                firstSupplier: row[5],
-                dockStopSequence: getDock(row[6], row[7], row[12]),
-                planStartDate: parseExcelDateEstToCst(row[16]).dateStr,
-                planStartTime: parseExcelDateEstToCst(row[16]).timeStr,
-                scheduleStartDate: parseExcelDateEstToCst(row[16]).dateStr,
-                adjustedStartTime: parseExcelDateEstToCst(row[16]).timeStr,
-                scheduleEndDate: parseExcelDate(row[16]).dateStr,
-                scheduleEndTime: parseExcelDate(row[16]).timeStr,
-                gateArrivalTime: '',
-                doorArrivalTime: '',
-                actualStartTime: '',
-                actualEndTime: '',
-                statusOX: '',
-                loadComments: row[23] === 'I' || row[23] === 'R' ? `DUNS: ${getDuns(row[4], row[5])} PART: ${parseInt(row[12])} RT` : 'One Way No Reload',
-                ryderComments: '',
-                gmComments: '',
+            .map((row: any) => {
+                // The sheet hands whole numbers (load #, trailer, DUNS, part) over as
+                // numbers; every text field goes through cell() so the pages that
+                // lowercase them can't hit a number
+                const loadNo = cell(row[0])
+                const start  = parseExcelDateEstToCst(row[16])
+                const end    = parseExcelDate(row[16])
+                const dock   = getDock(cell(row[6]), cell(row[7]), cell(row[12]))
+                // An "AR…" lane is the route; anything else goes by its load #
+                const lane   = cell(row[3]).slice(0, 6).toLowerCase()
+                const kind   = cell(row[23])
 
-                dockComments: '',
-                gateArrivalDate: '',
-                doorArrivalDate: '',
-                actualStartDate: '',
-                actualEndDate: '',
-                stat: '',
-                lowestDoh: '',
-                door: ''
-            }));
+                return {
+                    uuid: v4(),
+                    dateShift: rangeDateShift(range) ?? `${localDateString()}-${currentShift()}`,
+                    hour: parseInt(start.timeStr),
+                    lmsAccent: loadNo,
+                    dockCode: dock.trim(),
+                    acaType: 'EXPEDITE',
+                    status: 'EXPEDITE',
+                    routeId: lane.includes('ar') ? lane : loadNo,
+                    scac: cell(row[21]),
+                    trailer1: cell(row[20]),
+                    trailer2: '',
+                    editRef: '',
+                    firstSupplier: cell(row[5]),
+                    dockStopSequence: dock,
+                    planStartDate: start.dateStr,
+                    planStartTime: start.timeStr,
+                    scheduleStartDate: start.dateStr,
+                    adjustedStartTime: start.timeStr,
+                    scheduleEndDate: end.dateStr,
+                    scheduleEndTime: end.timeStr,
+                    gateArrivalTime: '',
+                    doorArrivalTime: '',
+                    actualStartTime: '',
+                    actualEndTime: '',
+                    statusOX: '',
+                    loadComments: kind === 'I' || kind === 'R'
+                        ? `DUNS: ${getDuns(cell(row[4]), cell(row[5]))} PART: ${parseInt(cell(row[12]))} RT`
+                        : 'One Way No Reload',
+                    ryderComments: '',
+                    gmComments: '',
+
+                    dockComments: '',
+                    gateArrivalDate: '',
+                    doorArrivalDate: '',
+                    actualStartDate: '',
+                    actualEndDate: '',
+                    stat: '',
+                    lowestDoh: '',
+                    door: ''
+                }
+            });
         
         const shift = currentShift()
 

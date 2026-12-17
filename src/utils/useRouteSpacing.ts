@@ -5,6 +5,8 @@ import { api } from "./api"
 export interface NearbyDelivery {
     source:       string
     loadNum:      string
+    /** Blank when none is recorded (and from a backend older than this field) */
+    trailer?:     string
     date:         string
     time:         string
     minutesApart: number
