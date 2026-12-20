@@ -5,7 +5,7 @@
  *
  * Mirrors route_prefix in mgo_backend (src/helpers.rs); change both together.
  */
-const SEVEN_CHAR_ROUTES = ['ARM320', 'ARC', 'ARD']
+const SEVEN_CHAR_ROUTES = ['ARM320', 'ARC', 'ARD', 'ARM225', 'ARM725', 'ARM530', 'ARM540']
 
 export const routePrefix = (route: string | undefined): string => {
     const r = (route ?? '').trim().toUpperCase()
