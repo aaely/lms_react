@@ -87,6 +87,9 @@ const parseExcelDate = (serial: number) => {
 // A sheet cell as trimmed text: whole numbers come out as "12345", blanks as ''
 const cell = (v: unknown): string => v == null ? '' : String(v).trim()
 
+// Lanes that are real routes; any other lane goes on the schedule by its load #
+const ROUTE_PREFIXES = ['ARM', 'ARG', 'ARJ', 'ARR', 'ARN', 'ARD', 'ARS', 'ARC']
+
 const getDock = (c: string, d: string, p: string) => {
     if (c.toLowerCase().includes('universal')) return 'U'
     if (c.toLowerCase().includes('avancez')) return 'V'
@@ -130,8 +133,9 @@ const Ascent = () => {
                 const start  = parseExcelDateEstToCst(row[16])
                 const end    = parseExcelDate(row[16])
                 const dock   = getDock(cell(row[6]), cell(row[7]), cell(row[12]))
-                // An "AR…" lane is the route; anything else goes by its load #
-                const lane   = cell(row[3]).slice(0, 6).toLowerCase()
+                // A lane under one of the route prefixes is the route; anything else goes by its load #
+                const lane    = cell(row[3]).slice(0, 6).toLowerCase()
+                const isRoute = ROUTE_PREFIXES.some(p => lane.toUpperCase().startsWith(p))
                 const kind   = cell(row[23])
 
                 return {
@@ -142,7 +146,7 @@ const Ascent = () => {
                     dockCode: dock.trim(),
                     acaType: 'EXPEDITE',
                     status: 'EXPEDITE',
-                    routeId: lane.includes('ar') ? lane : loadNo,
+                    routeId: isRoute ? lane : loadNo,
                     scac: cell(row[21]),
                     trailer1: cell(row[20]),
                     trailer2: '',
