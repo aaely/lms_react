@@ -241,7 +241,7 @@ const Ascent = () => {
         return (
             <>
                 <div style={{ marginLeft: 'auto', marginRight: 'auto', marginTop: '3%', height: '50vh', width: '70vw'}}>
-                    <h3 style={{marginTop: '5%', marginBottom: '5%'}}>Input Daily Dock Schedule Report for LMS Trailer Information</h3>
+                    <h3 style={{marginTop: '5%', marginBottom: '5%'}}>Input Status Board Report for Ascent Loads</h3>
                     <input
                         id="file-upload2"
                         type="file"
