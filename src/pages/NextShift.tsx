@@ -10,6 +10,7 @@ import useWsTopic from '../utils/useWsTopic'
 import { NEXT_SHIFT } from '../utils/wsTopics'
 import { boardDateShift, clockDateShift, followingDateShift, shiftOf, stagedDateShift } from '../utils/dateShift'
 import LiveAddOn from './LiveAddOn'
+import useRouteLowestDoh from '../utils/useRouteLowestDoh'
 import usePermissions, { Allowed } from '../utils/usePermissions'
 import NotesCell from '../components/NotesCell'
 import { saveTrailer } from '../utils/saveTrailer'
@@ -18,6 +19,8 @@ import '../App.css'
 
 const LiveSheet = () => {
     const [trailers, setTrailers] = useAtom<TrailerRecord[]>(liveTrailers)
+    // DOH column: the route's lowest DOH now, not the value saved when the schedule was built
+    const routeDoh = useRouteLowestDoh()
     const [filtered, setFiltered] = useAtom<TrailerRecord[]>(filteredTrailers)
     // Shared with useWS, which keeps the shown list to it on a shift roll or add-on
     const [currentDock, setCurrentDock] = useAtom(boardDock)
@@ -323,7 +326,7 @@ const LiveSheet = () => {
                                                     {full && <td style={{border: '1px solid #eee'}}>{trl.status}</td>}
                                                     <td style={{border: '1px solid #eee'}}>{trl.routeId}</td>
                                                     <td style={{border: '1px solid #eee'}}>{trl.scac}</td>
-                                                    {full && <td style={{border: '1px solid #eee'}}>{trl.lowestDoh}</td>}
+                                                    {full && <td style={{border: '1px solid #eee'}}>{routeDoh.ready ? routeDoh.display(trl.routeId) : trl.lowestDoh}</td>}
                                                     <td style={{border: '1px solid #eee'}}>{trl.trailer1}</td>
                                                     <td style={{border: '1px solid #eee'}}>{trl.trailer2}</td>
                                                     {full && <td style={{border: '1px solid #eee'}}>{trl.door}</td>}

@@ -6,6 +6,7 @@ import { useState } from 'react'
 import Circles from "./Loader";
 import { v4 } from 'uuid';
 import { rangeDateShift } from '../utils/dateShift'
+import { routePrefix } from '../utils/routePrefix'
 
 const localDateString = (): string => {
     const d = new Date()
@@ -134,8 +135,9 @@ const Ascent = () => {
                 const end    = parseExcelDate(row[16])
                 const dock   = getDock(cell(row[6]), cell(row[7]), cell(row[12]))
                 // A lane under one of the route prefixes is the route; anything else goes by its load #
-                const lane    = cell(row[3]).slice(0, 6).toLowerCase()
-                const isRoute = ROUTE_PREFIXES.some(p => lane.toUpperCase().startsWith(p))
+                // 6 characters, 7 for ARM320 / ARC / ARD (see routePrefix)
+                const lane    = routePrefix(cell(row[3]))
+                const isRoute = ROUTE_PREFIXES.some(p => lane.startsWith(p))
                 const kind   = cell(row[23])
 
                 return {

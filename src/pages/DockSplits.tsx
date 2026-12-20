@@ -11,14 +11,13 @@ import {
     activeDock as ad,
     type TrailerRecord,
     rescheduled,
-    routeDuns,
-    lowestDoh as ldoh,
     scheduleRange,
 } from "../signals/signals";
 import { rangeDateShift, shiftOf } from "../utils/dateShift";
 import { dockCapacity } from "../signals/dockCapacity";
 import { api } from "../utils/api";
-import useInitParts from "../utils/useInitParts";
+import useRouteLowestDoh from "../utils/useRouteLowestDoh";
+import { routePrefix, sameRoute } from "../utils/routePrefix";
 import EditTrailer from "./EditTrailer";
 import AddTrailer from "./AddTrailer";
 import { downloadDockAuditSheet } from "../utils/dockAuditSheet";
@@ -50,8 +49,8 @@ const DockSplits = () => {
     const [screen, setScreen] = useState('')
     const [, setTab] = useAtom(t)
     const [, setRsch] = useAtom(rescheduled)
-    const [rduns] = useAtom(routeDuns)
-    const [doh] = useAtom(ldoh)
+    // Loads the part routes too (useInitParts)
+    const routeDoh = useRouteLowestDoh()
     const lastEnrichedRef = useRef<TrailerRecord[] | null>(null)
     // route prefix -> trailer of a live trailer on that route still set to deliver ('' = none)
     const [delivering, setDelivering] = useState<Record<string, string>>({})
@@ -59,10 +58,8 @@ const DockSplits = () => {
     const [hoveredUuid, setHoveredUuid] = useState<string | null>(null)
     const inFlightRef = useRef<Set<string>>(new Set())
 
-    useInitParts()
-
     const checkRouteDelivering = async (routeId: string) => {
-        const route = routeId.slice(0, 6)
+        const route = routePrefix(routeId)
         if (!route || route in delivering || inFlightRef.current.has(route)) return
         inFlightRef.current.add(route)
         try {
@@ -77,22 +74,15 @@ const DockSplits = () => {
 
     useEffect(() => {
         if (allTrls === lastEnrichedRef.current) return
-        if (rduns.size === 0) return
-        const lowestDohMap = new Map(Object.entries(doh))
-        const enriched = allTrls.map((trailer: TrailerRecord) => {
-            const partList: string[] = rduns.get(trailer.routeId.slice(0, 6)) || []
-            let lowestDoh: number | null = null
-            if (partList.length > 0) {
-                const dohValues = partList
-                    .map(part => lowestDohMap.get(part))
-                    .filter((d): d is number => d !== undefined && d !== null && !isNaN(d))
-                if (dohValues.length > 0) lowestDoh = Math.min(...dohValues)
-            }
-            return { ...trailer, lowestDoh: lowestDoh !== null ? String(lowestDoh) : '' }
-        })
+        if (!routeDoh.ready) return
+        // Route matched ignoring case: Ascent and hand-entered routes aren't always upper-case
+        const enriched = allTrls.map((trailer: TrailerRecord) => ({
+            ...trailer,
+            lowestDoh: routeDoh.display(trailer.routeId),
+        }))
         lastEnrichedRef.current = enriched
         setAllTrls(enriched)
-    }, [allTrls, rduns, doh])
+    }, [allTrls, routeDoh.ready, routeDoh.display])
 
     const handleRemove = (trl: any, action: number) => {
         const newList = allTrls.filter((t: TrailerRecord) => t.uuid !== trl.uuid)
@@ -257,7 +247,7 @@ const DockSplits = () => {
                                         const routeCount = (trailer: any) => {
                                             let count = 0
                                             split[activeDock].forEach((t: TrailerRecord) => {
-                                                if (t.routeId.slice(0, 6) === trailer.routeId.slice(0, 6)) {
+                                                if (sameRoute(t.routeId, trailer.routeId)) {
                                                     count++
                                                 }
                                             })
@@ -310,7 +300,7 @@ const DockSplits = () => {
                                                     style={{ backgroundColor: loadCount(trl) }}
                                                 >
                                                     {hoveredUuid === trl.uuid
-                                                        ? delivering[trl.routeId.slice(0, 6)] || trl.lmsAccent
+                                                        ? delivering[routePrefix(trl.routeId)] || trl.lmsAccent
                                                         : trl.lmsAccent}
                                                 </td>
                                                 <td>{trl.lowestDoh}</td>

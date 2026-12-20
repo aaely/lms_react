@@ -22,6 +22,7 @@ import { saveTrailer } from '../utils/saveTrailer'
 import useWsTopic from '../utils/useWsTopic'
 import { LIVE_SHEET } from '../utils/wsTopics'
 import { boardDateShift, nextDateShift, shiftOf } from '../utils/dateShift'
+import useRouteLowestDoh from '../utils/useRouteLowestDoh'
 
 const SHIFTS = ['1st', '2nd', '3rd']
 
@@ -29,6 +30,8 @@ const STAT_CYCLE: Record<string, string> = { '': 'O', 'O': 'X', 'X': '' }
 
 const LiveSheet = () => {
     const [trailers, setTrailers] = useAtom<TrailerRecord[]>(liveTrailers)
+    // DOH column: the route's lowest DOH now, not the value saved when the schedule was built
+    const routeDoh = useRouteLowestDoh()
     const [filtered, setFiltered] = useAtom<TrailerRecord[]>(filteredTrailers)
     const [{ grid: dockGrid, shift: shiftDockCapacity }] = useAtom(dockCapacity);
     const [editedTrl, setEdited] = useAtom<TrailerRecord>(e)
@@ -961,7 +964,7 @@ const LiveSheet = () => {
                                                     {full && <td style={{border: '1px solid #eee'}}>{trl.status}</td>}
                                                     <td style={{border: '1px solid #eee'}}>{trl.routeId}</td>
                                                     <td style={{border: '1px solid #eee'}}>{trl.scac}</td>
-                                                    {full && <td style={{border: '1px solid #eee'}}>{trl.lowestDoh}</td>}
+                                                    {full && <td style={{border: '1px solid #eee'}}>{routeDoh.ready ? routeDoh.display(trl.routeId) : trl.lowestDoh}</td>}
                                                     {
                                                         trl.trailer1.length > 0 ?
                                                         <td style={{border: '1px solid #eee'}}><Allowed action="trailer" dim={false}><a onClick={() => updateScreen(7, trl)}>{trl.trailer1}</a></Allowed></td>

@@ -2,6 +2,10 @@ import { useEffect } from "react";
 import { routeDuns, lowestDoh } from "../signals/signals";
 import { useAtom } from "jotai";
 import { api } from "./api";
+import { routePrefix } from "./routePrefix";
+
+/** How routeDuns is keyed: the route's prefix (see routePrefix — 6 characters, 7 for ARM320 / ARC / ARD). */
+export const routePartsKey = (route: string): string => routePrefix(route)
 
 const useInitParts = () => {
     const [parts, setParts] = useAtom(routeDuns);
@@ -14,7 +18,7 @@ const useInitParts = () => {
                 const newMap = new Map<string, string[]>();
                 const dohRecord: Record<string, number> = {};
                 res.data.forEach(({ part, route, doh }: { part: string; route: string; doh?: number }) => {
-                    const key = route.slice(0, 6);
+                    const key = routePartsKey(route ?? '');
                     if (!newMap.has(key)) newMap.set(key, []);
                     newMap.get(key)!.push(part);
                     if (doh != null) dohRecord[part] = doh;

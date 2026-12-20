@@ -2,6 +2,7 @@ import { format, parse } from 'date-fns';
 import { useAtom } from 'jotai/react';
 import { dailyTotalsAtom, groupedTrailersAtom, shiftTotalsAtom } from '../signals/signals';
 import { getDock } from './Landing';
+import { sameRoute } from '../utils/routePrefix';
 
 export const getStatusBadgeClass = (status: string) => {
   switch (status.toLowerCase()) {
@@ -101,7 +102,7 @@ const PlantView = () => {
                               const countRoute = (trailer: any) => {
                                 let count = 0
                                 dockTrailers.forEach((t: any) => {
-                                  if (t.routeId.slice(0,6) === trailer.routeId.slice(0,6) && t.routeId[t.routeId.length - 1].toLowerCase() !== 'r') {
+                                  if (sameRoute(t.routeId, trailer.routeId) && t.routeId[t.routeId.length - 1].toLowerCase() !== 'r') {
                                     count++
                                   }
                                 })

@@ -3,7 +3,8 @@ import { getStatusBadgeClass } from './Shifts';
 import { lowestDoh, routeDuns, type LMSRecord } from '../signals/signals'
 import { useAtom } from 'jotai';
 import { useMemo } from 'react';
-import useInitParts from '../utils/useInitParts';
+import useInitParts, { routePartsKey } from '../utils/useInitParts';
+import { routePrefix } from '../utils/routePrefix';
 
 interface SelectedDock {
     dock: string;
@@ -25,7 +26,7 @@ const RenderTrailers = ({ dock, shift, opDate, trailers }: SelectedDock) => {
         const m = new Map<string, number>()
         trailers.forEach(t => {
             if (!t.route_id) return
-            const prefix = t.route_id.slice(0, 6)
+            const prefix = routePrefix(t.route_id)
             if (t.route_id[t.route_id.length - 1].toLowerCase() !== 'r') {
                 m.set(prefix, (m.get(prefix) ?? 0) + 1)
             }
@@ -35,8 +36,7 @@ const RenderTrailers = ({ dock, shift, opDate, trailers }: SelectedDock) => {
 
     const getLdoh = (route: string) => {
         if (!route) return null
-        const r = route.slice(0, 6)
-        const parts = rduns.get(r) || []
+        const parts = rduns.get(routePartsKey(route)) || []
         if (parts.length === 0) return null
         const dohValues = parts
             .map((part: any) => lowestDohAsMap.get(part))
@@ -46,7 +46,7 @@ const RenderTrailers = ({ dock, shift, opDate, trailers }: SelectedDock) => {
 
     const countRoute = (trailer: LMSRecord) => {
         if (!trailer.route_id) return 'inherit'
-        const prefix = trailer.route_id.slice(0, 6)
+        const prefix = routePrefix(trailer.route_id)
         return (routeCountMap.get(prefix) ?? 0) > 1 ? 'cyan' : 'inherit'
     }
 
