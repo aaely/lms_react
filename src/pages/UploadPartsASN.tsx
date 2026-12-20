@@ -186,7 +186,7 @@ const HotPartsASN = () => {
     const renderForm = () => {
         return (
             <>
-                <div style={{ marginLeft: 'auto', marginRight: 'auto', marginTop: '3%', height: '50vh', width: '70vw'}}>
+                <div style={{ marginLeft: 'auto', marginRight: 'auto', marginTop: '3%', minHeight: '50vh', width: '70vw'}}>
                     <h3 style={{marginTop: '5%', marginBottom: '5%'}}>Input ASN Dashboard report for ASN information</h3>
                     <h5 style={{marginTop: '2%', marginBottom: '2%'}}><a href='https://gmap-followup.gm.com/#/asn-dashboard' target='_blank'>GMAP Link</a></h5>
                     <input
@@ -202,9 +202,12 @@ const HotPartsASN = () => {
                     {pending && (
                         <>
                             <h4 style={{ marginTop: '5%' }}>{pending.length} ASN line{pending.length !== 1 ? 's' : ''} loaded</h4>
-                            <a onClick={uploadData} className="btn btn-secondary mt-3" style={{ marginLeft: 'auto', marginRight: 'auto' }}>
-                                Upload to Database
-                            </a>
+                            {/* Own line and colour, so it can't be taken for Next below */}
+                            <div>
+                                <a onClick={uploadData} className="btn btn-success mt-3">
+                                    Upload to Database
+                                </a>
+                            </div>
                         </>
                     )}
                     {uploaded !== null && (
