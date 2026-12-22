@@ -17,17 +17,23 @@ export default function RailSchedule() {
     const [asns, setAsns] = useAtom(railASN);
     const [hoveredTrailer, setHoveredTrailer] = useState<string | null>(null);
     
-    const sortedTrailers = useMemo(() => Object.keys(asns)
-        .sort((a, b) => {
-            const shipDateA = asns[a]?.[0]?.eda ?? ''
-            const shipDateB = asns[b]?.[0]?.eda ?? ''
-            const dateCompare = shipDateA.localeCompare(shipDateB)
-            if (dateCompare !== 0) return dateCompare
+    const sortedTrailers = useMemo(() => {
+        // Missing or unparseable status sorts last instead of breaking the sort
+        const statusOf = (trailer: string) => {
+            const s = parseFloat(asns[trailer]?.[0]?.status as any)
+            return Number.isFinite(s) ? s : -Infinity
+        }
+        const shipDateOf = (trailer: string) => asns[trailer]?.[0]?.shipDate ?? ''
 
-            const statusA = parseFloat(asns[a]?.[0]?.status as any) ?? 0
-            const statusB = parseFloat(asns[b]?.[0]?.status as any) ?? 0
-            return statusB - statusA
-    }), [asns])
+        return Object.keys(asns).sort((a, b) => {
+            // 1. Status, highest first (4, 3, 2, ...)
+            const statusCompare = statusOf(b) - statusOf(a)
+            if (statusCompare !== 0) return statusCompare
+
+            // 2. Ship date, earliest first
+            return shipDateOf(a).localeCompare(shipDateOf(b))
+        })
+    }, [asns])
     const [, setStaged] = useAtom(stagedTrailers)
     const stagedSet = useMemo(() => new Set(
         sortedTrailers.filter(trailer => asns[trailer]?.[0]?.isStaged ?? false)
